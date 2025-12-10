@@ -1,0 +1,609 @@
+ <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoundVolume</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Встроенные стили для быстрой работы */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF4081;
+            --dark-bg: #121212;
+            --darker-bg: #0a0a0a;
+            --card-bg: #1e1e1e;
+            --text-color: #ffffff;
+            --border-color: #333333;
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --glow-color: rgba(76, 175, 80, 0.3);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Частицы фона */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: floatParticle 20s infinite linear;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* Логотип */
+        .logo-container {
+            margin-bottom: 60px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            position: relative;
+            display: inline-block;
+            padding: 20px 40px;
+            background: rgba(30, 30, 30, 0.7);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px var(--shadow-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-text {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, 
+                var(--primary-color), 
+                var(--secondary-color), 
+                var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .music-notes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .note {
+            position: absolute;
+            font-size: 24px;
+            color: var(--primary-color);
+            animation: floatNote 3s ease-in-out infinite;
+        }
+
+        .note-1 {
+            top: -30px;
+            left: 20%;
+            animation-delay: 0s;
+        }
+
+        .note-2 {
+            top: -20px;
+            right: 20%;
+            animation-delay: 0.5s;
+        }
+
+        .note-3 {
+            bottom: -30px;
+            left: 30%;
+            animation-delay: 1s;
+        }
+
+        .note-4 {
+            bottom: -25px;
+            right: 25%;
+            animation-delay: 1.5s;
+        }
+
+        @keyframes floatNote {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+                opacity: 1;
+            }
+        }
+
+        /* Основной контейнер */
+        .main-container {
+            background: rgba(30, 30, 30, 0.8);
+            border-radius: 25px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--border-color);
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .main-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                var(--primary-color), 
+                var(--secondary-color));
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        /* Круглая кнопка музыки */
+        .music-button-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .music-button {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #2a2a2a, #1f1f1f);
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 
+                -8px -8px 16px rgba(255, 255, 255, 0.05),
+                8px 8px 16px rgba(0, 0, 0, 0.5),
+                inset 0 0 0 4px rgba(255, 255, 255, 0.05);
+            overflow: visible;
+        }
+
+        .music-button:hover {
+            transform: scale(1.08) rotate(5deg);
+            box-shadow: 
+                -12px -12px 24px rgba(255, 255, 255, 0.1),
+                12px 12px 24px rgba(0, 0, 0, 0.6),
+                0 0 40px var(--glow-color),
+                inset 0 0 0 4px rgba(255, 255, 255, 0.1);
+        }
+
+        .music-button:active {
+            transform: scale(0.98) rotate(0deg);
+            transition: all 0.1s;
+        }
+
+        .button-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .button-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .music-button:hover .button-image {
+            transform: scale(1.1);
+        }
+
+        .button-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .music-button:hover .button-overlay {
+            opacity: 1;
+        }
+
+        .play-icon {
+            font-size: 48px;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Pulse Ring Animation */
+        .pulse-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-color);
+            opacity: 0;
+            animation: pulse 2s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.95);
+                opacity: 0.7;
+            }
+            70% {
+                opacity: 0;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Sound Waves */
+        .sound-waves {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            align-items: flex-end;
+            height: 40px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .wave {
+            width: 8px;
+            background: linear-gradient(to top, var(--primary-color), #8BC34A);
+            border-radius: 4px 4px 0 0;
+            animation: waveAnimation 1.4s ease-in-out infinite;
+        }
+
+        .wave:nth-child(2) { animation-delay: 0.2s; height: 25px; }
+        .wave:nth-child(3) { animation-delay: 0.4s; height: 35px; }
+        .wave:nth-child(4) { animation-delay: 0.6s; height: 25px; }
+        .wave:nth-child(5) { animation-delay: 0.8s; height: 15px; }
+
+        @keyframes waveAnimation {
+            0%, 100% { height: 15px; }
+            50% { height: 35px; }
+        }
+
+        /* Кнопка заглушки */
+        .mute-button-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .mute-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #333, #222);
+            color: white;
+            text-decoration: none;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 24px;
+            border: 1px solid var(--border-color);
+            width: 80px;
+            height: 80px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .mute-button:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 
+                0 15px 30px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(255, 64, 129, 0.3);
+            background: linear-gradient(135deg, #444, #333);
+        }
+
+        .mute-button:active {
+            transform: translateY(-2px) scale(1);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .logo-text {
+                font-size: 2.5rem;
+            }
+            
+            .main-container {
+                padding: 30px 20px;
+                margin: 0 15px;
+                gap: 30px;
+            }
+            
+            .music-button {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .pulse-ring {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .mute-button {
+                width: 70px;
+                height: 70px;
+                font-size: 22px;
+            }
+            
+            .play-icon {
+                font-size: 36px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo-text {
+                font-size: 2rem;
+            }
+            
+            .logo {
+                padding: 15px 25px;
+            }
+            
+            .music-button {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .pulse-ring {
+                width: 170px;
+                height: 170px;
+            }
+            
+            .play-icon {
+                font-size: 32px;
+            }
+            
+            .mute-button {
+                width: 60px;
+                height: 60px;
+                font-size: 20px;
+            }
+            
+            .sound-waves {
+                bottom: -30px;
+            }
+        }
+
+        /* Анимации появления */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main-container {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .music-button-container {
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        .mute-button-container {
+            animation: fadeIn 0.8s ease-out 0.4s both;
+        }
+    </style>
+</head>
+<body>
+    <!-- Частицы фона -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Логотип -->
+    <div class="logo-container">
+        <div class="logo">
+            <span class="logo-text">SoundVolume</span>
+            <div class="music-notes">
+                <i class="fas fa-music note note-1"></i>
+                <i class="fas fa-music note note-2"></i>
+                <i class="fas fa-headphones note note-3"></i>
+                <i class="fas fa-volume-up note note-4"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Основной контейнер -->
+    <div class="main-container">
+        <!-- Круглая кнопка музыки -->
+        <div class="music-button-container">
+            <button class="music-button" id="playButton">
+                <div class="button-inner">
+                    <img src="my-image.jpg" alt="" class="button-image" id="musicImage">
+                    <div class="button-overlay">
+                        <i class="fas fa-play play-icon"></i>
+                    </div>
+                </div>
+                <div class="pulse-ring" id="pulseRing"></div>
+                <div class="sound-waves" id="soundWaves">
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                </div>
+            </button>
+        </div>
+        
+        <!-- Кнопка заглушки -->
+        <div class="mute-button-container">
+            <a href="https://t.me/biskvit701" class="mute-button" target="_blank">
+                <i class="fas fa-volume-mute"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Аудио элемент -->
+    <audio id="musicPlayer" loop preload="auto">
+        <source src="my-music.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Создание частиц фона
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.top = `${Math.random() * 100}%`;
+            particle.style.animationDelay = `${Math.random() * 20}s`;
+            particle.style.width = `${1 + Math.random() * 3}px`;
+            particle.style.height = particle.style.width;
+            
+            const colors = ['#4CAF50', '#2196F3', '#FF4081', '#9C27B0'];
+            particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            particlesContainer.appendChild(particle);
+        }
+        
+        // Музыкальный плеер
+        const playButton = document.getElementById('playButton');
+        const musicPlayer = document.getElementById('musicPlayer');
+        const pulseRing = document.getElementById('pulseRing');
+        const soundWaves = document.getElementById('soundWaves');
+        const playIcon = document.querySelector('.play-icon');
+        
+        let isPlaying = false;
+        
+        playButton.addEventListener('click', function() {
+            if (!isPlaying) {
+                musicPlayer.play()
+                    .then(() => {
+                        isPlaying = true;
+                        pulseRing.style.opacity = '0.7';
+                        pulseRing.style.animation = 'pulse 2s infinite';
+                        soundWaves.style.opacity = '1';
+                        playIcon.classList.remove('fa-play');
+                        playIcon.classList.add('fa-pause');
+                    })
+                    .catch(error => {
+                        console.error('Ошибка:', error);
+                        playButton.style.animation = 'shake 0.5s';
+                        setTimeout(() => {
+                            playButton.style.animation = '';
+                        }, 500);
+                    });
+            }
+        });
+        
+        // Анимация тряски
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                50% { transform: translateX(5px); }
+                75% { transform: translateX(-5px); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Параллакс логотипа
+        const logo = document.querySelector('.logo');
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 10;
+            const y = (e.clientY / window.innerHeight - 0.5) * 10;
+            logo.style.transform = `translate(${x}px, ${y}px)`;
+        });
+        
+        // Автозагрузка музыки
+        window.addEventListener('load', () => {
+            musicPlayer.load();
+        });
+    </script>
+</body>
+</html>
